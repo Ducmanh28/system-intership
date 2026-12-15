@@ -1,4 +1,4 @@
-# Bài 01: Tổng quan các mô hình và công cụ triển khai OpenStack
+# Tổng quan các mô hình và công cụ triển khai OpenStack
 
 Trong hạ tầng điện toán đám mây (*Cloud Infrastructure*), việc dựng thành công một cụm OpenStack chạy được mới chỉ là bước khởi đầu. Tùy thuộc vào quy mô tài nguyên, yêu cầu về tính sẵn sàng cao (*High Availability — HA*), khả năng mở rộng (*Scalability*), hiệu năng mạng/lưu trữ và năng lực tự động hóa của đội ngũ vận hành, OpenStack được thiết kế theo nhiều mô hình kiến trúc (*Deployment Topology*) và công cụ triển khai (*Deployment Tools*) khác nhau.
 
