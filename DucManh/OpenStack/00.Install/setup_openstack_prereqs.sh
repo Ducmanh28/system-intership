@@ -105,15 +105,15 @@ default-storage-engine = innodb
 innodb_file_per_table = on
 innodb_buffer_pool_size = 512M
 max_connections = 512
-collation-server = utf8_general_ci
-character-set-server = utf8
+collation-server = utf8mb4_unicode_ci
+character-set-server = utf8mb4
 EOF
 
 systemctl restart mariadb
 systemctl enable mariadb
 
 # Đặt mật khẩu root MariaDB an toàn (hỗ trợ cả trường hợp root đang dùng unix_socket hoặc đã có pass)
-mysql -u root <<EOF 2>/dev/null || mysql -u root -p"${DB_ROOT_PASS}" <<EOF
+SQL_SCRIPT=$(cat <<EOF
 ALTER USER 'root'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWORD('${DB_ROOT_PASS}');
 DELETE FROM mysql.user WHERE User='';
 DROP DATABASE IF EXISTS test;
@@ -126,6 +126,7 @@ CREATE DATABASE IF NOT EXISTS nova_api;
 CREATE DATABASE IF NOT EXISTS nova;
 CREATE DATABASE IF NOT EXISTS nova_cell0;
 CREATE DATABASE IF NOT EXISTS neutron;
+CREATE DATABASE IF NOT EXISTS cinder;
 
 CREATE USER IF NOT EXISTS 'keystone'@'localhost' IDENTIFIED BY '${DB_SVC_PASS}';
 CREATE USER IF NOT EXISTS 'keystone'@'%' IDENTIFIED BY '${DB_SVC_PASS}';
@@ -156,8 +157,16 @@ CREATE USER IF NOT EXISTS 'neutron'@'%' IDENTIFIED BY '${DB_SVC_PASS}';
 GRANT ALL PRIVILEGES ON neutron.* TO 'neutron'@'localhost';
 GRANT ALL PRIVILEGES ON neutron.* TO 'neutron'@'%';
 
+CREATE USER IF NOT EXISTS 'cinder'@'localhost' IDENTIFIED BY '${DB_SVC_PASS}';
+CREATE USER IF NOT EXISTS 'cinder'@'%' IDENTIFIED BY '${DB_SVC_PASS}';
+GRANT ALL PRIVILEGES ON cinder.* TO 'cinder'@'localhost';
+GRANT ALL PRIVILEGES ON cinder.* TO 'cinder'@'%';
+
 FLUSH PRIVILEGES;
 EOF
+)
+
+mysql -u root <<< "${SQL_SCRIPT}" 2>/dev/null || mysql -u root -p"${DB_ROOT_PASS}" <<< "${SQL_SCRIPT}"
 
 # 6. Cài đặt RabbitMQ, Memcached và Etcd
 log_step "6/6 - Cài đặt RabbitMQ, Memcached và Etcd"
@@ -172,7 +181,7 @@ fi
 rabbitmqctl set_permissions openstack ".*" ".*" ".*"
 
 apt-get install -y memcached python3-memcache
-sed -i "s/^-l .*/-l ${CONTROLLER_IP}/" /etc/memcached.conf
+sed -i "s/^-l 127\.0\.0\.1/-l ${CONTROLLER_IP}/" /etc/memcached.conf
 sed -i "s/^-m .*/-m 128/" /etc/memcached.conf
 systemctl restart memcached
 systemctl enable memcached
