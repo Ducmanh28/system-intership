@@ -1,6 +1,6 @@
 # OpenStack Learning & Operations Documentation
 
-Kho tài liệu tổng hợp quá trình tìm hiểu, triển khai và vận hành **OpenStack** (từ kiến trúc nền tảng, cài đặt thủ công All-in-One / Multi-Node đến triển khai Production HA với **Kolla-Ansible**, **ML2/OVN**, **External Ceph**, **TLS**, **Octavia LBaaS** và **Day-2 Operations**).
+Tài liệu tổng hợp quá trình tìm hiểu, triển khai và vận hành **OpenStack** 
 
 > **Lưu ý:** Toàn bộ mật khẩu xuất hiện trong các file cấu hình và script là mật khẩu mẫu dùng cho môi trường Lab nội bộ.
 > 
